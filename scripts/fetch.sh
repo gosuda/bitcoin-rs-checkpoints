@@ -66,6 +66,11 @@ fetch_file() {
   local url=$1 out=$2 limit=$3
   curl -fsSL --retry 5 --proto "$protocols" --proto-redir '=https' \
     --max-filesize "$limit" -o "$out" "$url"
+  if (( $(stat -c %s "$out") > limit )); then
+    rm -f -- "$out"
+    echo "fetch: $url is larger than its size limit" >&2
+    return 1
+  fi
 }
 
 started=$(date +%s)
