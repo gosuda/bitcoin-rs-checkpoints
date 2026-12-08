@@ -111,7 +111,7 @@ if (( ${#block_files[@]} > 0 )); then
 fi
 
 gh release create "$release" --repo "$repo" --draft --title "$network $height" \
-  --notes "State snapshot for $network at height $hash." -- "${chunk_files[@]}" "${block_files[@]}"
+  --notes "State snapshot for $network at height $height ($hash)." -- "${chunk_files[@]}" "${block_files[@]}"
 git -C "$root" commit --only -m "Add $network snapshot at height $height" -- "${commit_paths[@]}"
 
 git -C "$root" push -u origin "$branch"
