@@ -102,17 +102,18 @@ git -C "$root" switch -c "$branch"
 mkdir -p "$root/manifests/$network"
 cp -- "$manifest" "$root/$target"
 git -C "$root" add -- "$target"
+commit_paths=("$target")
 if (( ${#block_files[@]} > 0 )); then
   mkdir -p "$root/blocks/$network/$key"
   (cd "$blocks_dir" && sha256sum blk*.dat) > "$root/blocks/$network/$key/SHA256SUMS"
   git -C "$root" add -- "blocks/$network/$key/SHA256SUMS"
+  commit_paths+=("blocks/$network/$key/SHA256SUMS")
 fi
 
 gh release create "$release" --repo "$repo" --draft --title "$network $height" \
   --notes "State snapshot for $network at height $height ($hash)."
-gh release upload "$release" --repo "$repo" -- "${chunk_files[@]}" "${block_files[@]}"
+git -C "$root" commit --only -m "Add $network snapshot at height $height" -- "${commit_paths[@]}"
 
-git -C "$root" commit -m "Add $network snapshot at height $height"
 git -C "$root" push -u origin "$branch"
 gh pr create --repo "$repo" --head "$branch" --base "$default_branch" \
   --title "Add $network snapshot at height $height" \
